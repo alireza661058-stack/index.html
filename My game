@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>به دنبال حقیقت</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#120b20;color:#fff}
+button,input{font-family:inherit}
+button{border:0;cursor:pointer}
+header{height:64px;background:#211234;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;position:sticky;top:0;z-index:20}
+.logo{font-size:20px;font-weight:bold;color:#d9a7ff}
+.resources{display:flex;gap:8px}
+.res{background:#302047;padding:8px 10px;border-radius:12px;font-size:13px}
+.container{max-width:900px;margin:auto;padding:15px 15px 90px}
+.page{display:none}.page.active{display:block}
+.card{background:#211432;border:1px solid #392052;border-radius:18px;padding:15px;margin-bottom:14px;box-shadow:0 8px 25px #0004}
+h2,h3{margin-top:0}
+.btn{background:#793dcc;color:white;padding:11px 16px;border-radius:12px;margin:4px;font-weight:bold}
+.btn.secondary{background:#39244f}
+.btn.green{background:#228b63}
+.btn.red{background:#9d3151}
+.btn.gold{background:#a87322}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:68px;background:#1d102c;border-top:1px solid #3a2053;display:flex;justify-content:center;z-index:30}
+.nav{max-width:900px;width:100%;display:flex;justify-content:space-around}
+.nav button{background:none;color:#b9a7c9;font-size:11px;padding:6px}
+.nav button.active{color:#d88cff}
+.hero{text-align:center;padding:20px}
+.country{font-size:28px;color:#d88cff;font-weight:bold}
+.landmark{font-size:15px;color:#c5b5d2;margin:8px}
+.cups{font-size:18px;color:#ffd65a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.char{background:#2b1a3e;border:1px solid #48275e;border-radius:15px;padding:12px;text-align:center}
+.char.selected{border:2px solid #d88cff;background:#39204d}
+.avatar{height:90px;border-radius:12px;background:linear-gradient(145deg,#41245c,#171020);display:flex;align-items:center;justify-content:center;font-size:35px;margin-bottom:8px}
+.small{font-size:12px;color:#bdaec9}
+.stat{display:flex;justify-content:space-between;margin:5px 0}
+.progress{height:10px;background:#3a2948;border-radius:10px;overflow:hidden}
+.progress i{display:block;height:100%;background:#a94cff}
+.search{width:100%;background:#28183a;color:white;border:1px solid #513269;border-radius:12px;padding:12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px}
+.tab{background:#302044;color:#ddd;padding:8px 12px;border-radius:10px;white-space:nowrap}
+.chest{min-height:145px;text-align:center}
+.chest-icon{font-size:55px}
+.lock{opacity:.4}
+.modal-bg{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:100;padding:15px}
+.modal{background:#211432;border:1px solid #613583;border-radius:20px;padding:20px;width:min(600px,100%);max-height:90vh;overflow:auto}
+.toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:#342044;padding:12px 20px;border-radius:12px;display:none;z-index:200}
+.battle-team{display:flex;gap:7px;overflow:auto}
+.fighter{min-width:100px;background:#2c1a40;border-radius:13px;padding:8px;text-align:center}
+.fighter.dead{opacity:.35}
+.attack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.attack{background:#362047;border-radius:14px;padding:10px;color:white}
+.attack.ready{border:2px solid #ffca45}
+.timer{font-size:24px;color:#ffca45;text-align:center}
+.rage{height:12px;background:#3b2948;border-radius:10px;overflow:hidden}
+.rage i{display:block;height:100%;background:#ff4d65}
+.cardpick{background:#332044;border:1px solid #60377b;border-radius:12px;padding:15px;text-align:center}
+.cardpick.picked{border:2px solid #e8adff}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px;border-bottom:1px solid #3a2747;text-align:center}
+.notice{background:#29183b;padding:12px;border-radius:12px;color:#d9c9e6}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🔮 به دنبال حقیقت</div>
+  <div class="resources">
+    <div class="res">🪙 <span id="coins">3000</span></div>
+    <div class="res">💎 <span id="emeralds">24</span></div>
+    <div class="res">🏆 <span id="cups">0</span></div>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- HOME -->
+<section id="home" class="page active">
+  <div class="card hero">
+    <div class="country" id="homeCountry">ایران</div>
+    <div class="landmark" id="homeLandmark">شیراز • تخت جمشید</div>
+    <div class="cups">🏆 <span id="homeCups">0</span> کاپ</div>
+    <br>
+    <button class="btn" onclick="openPage('team')">⚔️ شروع مبارزه</button>
+    <button class="btn secondary" onclick="openPage('map')">🗺️ سفر در جهان</button>
+  </div>
+
+  <div class="card">
+    <h3>🎯 وضعیت بازی</h3>
+    <div class="stat"><span>کشور فعلی</span><b id="homeCountry2">ایران</b></div>
+    <div class="stat"><span>لول بالاترین شخصیت</span><b id="maxLevel">1</b></div>
+    <div class="stat"><span>صندوق‌ها</span><b id="chestCount">0</b></div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="page">
+  <div class="card">
+    <h2>⚔️ انتخاب تیم</h2>
+    <p class="small">۳ شخصیت را برای مبارزه انتخاب کنید.</p>
+    <div id="teamSlots" class="battle-team"></div>
+  </div>
+  <div class="card">
+    <input class="search" id="teamSearch" placeholder="🔎 جستجوی شخصیت..." oninput="renderTeamPicker()">
+    <div id="teamPicker" class="grid"></div>
+  </div>
+  <button class="btn green" id="startBattleBtn" onclick="startBattle()" disabled>شروع مبارزه</button>
+  <button class="btn secondary" onclick="openPage('home')">بازگشت</button>
+</section>
+
+<!-- CHARACTERS -->
+<section id="characters" class="page">
+  <div class="card">
+    <h2>🦸 شخصیت‌ها</h2>
+    <input class="search" placeholder="🔎 جستجوی شخصیت..." oninput="renderCharacters(this.value)">
+    <div id="charactersGrid" class="grid"></div>
+  </div>
+</section>
+
+<!-- CHARACTER DETAIL -->
+<section id="detail" class="page">
+  <div id="detailBox"></div>
+</section>
+
+<!-- SHOP -->
+<section id="shop" class="page">
+  <div class="card">
+    <h2>🛒 فروشگاه</h2>
+    <p class="small">شخصیت‌ها مستقیماً در فروشگاه فروخته نمی‌شوند و از صندوق‌ها به‌دست می‌آیند.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card chest">
+      <div class="chest-icon">🪵</div>
+      <h3>صندوق چوبی</h3>
+      <p>۱ دقیقه • بازکردن فوری: ۳💎</p>
+      <button class="btn" onclick="buyChest('wood')">دریافت</button>
+    </div>
+
+    <div class="card chest">
+      <div class="chest-icon">⚙️</div>
+      <h3>صندوق آهنی</h3>
+      <p>۵ دقیقه • بازکردن فوری: ۱۰💎</p>
+      <button class="btn" onclick="buyChest('iron')">دریافت</button>
+    </div>
+
+    <div class="card chest">
+      <div class="chest-icon">😈</div>
+      <h3>صندوق اهریمنی</h3>
+      <p>۱ ساعت • بازکردن فوری: ۲۳💎</p>
+      <button class="btn" onclick="buyChest('demon')">دریافت</button>
+    </div>
+
+    <div class="card chest">
+      <div class="chest-icon">👑</div>
+      <h3>صندوق خدا</h3>
+      <p>۸ ساعت • بازکردن فوری: ۶۶💎</p>
+      <button class="btn" onclick="buyChest('god')">دریافت</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🪪 کارت تغییر نام</h3>
+    <p>قیمت: ۶ زمرد</p>
+    <button class="btn" onclick="buyNameCard()">خرید</button>
+  </div>
+
+  <div id="future-shop-items"></div>
+</section>
+
+<!-- CHESTS -->
+<section id="chests" class="page">
+  <div class="card">
+    <h2>🎁 صندوق‌های من</h2>
+    <p>۴ جایگاه فعال + ۷ جایگاه انبار</p>
+    <div id="chestList"></div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="map" class="page">
+  <div class="card">
+    <h2>🗺️ سفر در جهان</h2>
+    <div id="mapList"></div>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section id="rewards" class="page">
+  <div class="card">
+    <h2>🏆 جوایز من</h2>
+    <div id="rewardList"></div>
+  </div>
+</section>
+
+<!-- CHALLENGE -->
+<section id="challenge" class="page">
+  <div class="card">
+    <h2>🔥 چالش ۱۳ مرحله‌ای</h2>
+    <div id="challengeBox"></div>
+  </div>
+</section>
+
+<!-- GROUP -->
+<section id="group" class="page">
+  <div class="card">
+    <h2>👥 گروه</h2>
+    <p>حداکثر اعضا: ۶۴ نفر</p>
+    <p>ساخت گروه: ۱۵۰۰🪙 + ۵💎</p>
+    <p>ورود فقط با دعوت‌نامه.</p>
+    <p>رتبه‌بندی اعضا بر اساس تعداد کاپ است.</p>
+    <p>مبارزه گروهی روی کاپ اثر ندارد و جایزه‌ای ندارد.</p>
+    <button class="btn" onclick="createGroup()">ساخت گروه</button>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page">
+  <div class="card">
+    <h2>👤 پروفایل</h2>
+    <div class="stat"><span>نام</span><b id="profileName">بازیکن</b></div>
+    <div class="stat"><span>کاپ</span><b id="profileCups">0</b></div>
+    <div class="stat"><span>تعداد شخصیت‌ها</span><b id="profileChars">0</b></div>
+    <button class="btn" onclick="changeName()">تغییر نام</button>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="page">
+  <div class="card">
+    <h2>⚙️ تنظیمات</h2>
+    <button class="btn secondary" onclick="showTutorial()">آموزش بازی</button>
+    <h3>🎵 موسیقی بازی</h3>
+    <div id="musicList"></div>
+    <h3>🌐 زبان</h3>
+    <select id="language" onchange="setLanguage(this.value)">
+      <option>فارسی</option>
+      <option>English</option>
+      <option>Türkçe</option>
+      <option>中文</option>
+      <option>日本語</option>
+      <option>Русский</option>
+      <option>Français</option>
+      <option>Español</option>
+    </select>
+  </div>
+</section>
+
+<!-- BATTLE -->
+<section id="battle" class="page">
+  <div class="card">
+    <div class="timer" id="battleTimer">25</div>
+    <div id="roundText" style="text-align:center"></div>
+  </div>
+
+  <div class="card">
+    <h3>👤 تیم شما</h3>
+    <div id="battlePlayer" class="battle-team"></div>
+  </div>
+
+  <div class="card">
+    <h3>🤖 دشمن</h3>
+    <div id="battleEnemy" class="battle-team"></div>
+  </div>
+
+  <div class="card">
+    <h3>⚔️ حمله</h3>
+    <p id="attackHint" class="notice">ابتدا شخصیت حمله‌کننده را انتخاب کنید.</p>
+    <div id="attackerSelect" class="battle-team"></div>
+    <div id="attackButtons" class="attack-grid"></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom">
+  <div class="nav">
+    <button onclick="openPage('home')">🏠<br>خانه</button>
+    <button onclick="openPage('characters')">🦸<br>شخصیت‌ها</button>
+    <button onclick="openPage('shop')">🛒<br>فروشگاه</button>
+    <button onclick="openPage('chests')">🎁<br>صندوق</button>
+    <button onclick="openPage('map')">🗺️<br>نقشه</button>
+    <button onclick="openPage('rewards')">🏆<br>جوایز</button>
+    <button onclick="openPage('profile')">👤<br>پروفایل</button>
+    <button onclick="openPage('settings')">⚙️<br>تنظیمات</button>
+  </div>
+</nav>
+
+<div id="modalBg" class="modal-bg">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   به دنبال حقیقت
+   نسخه آفلاین - تمام اطلاعات در localStorage ذخیره می‌شود.
+   ========================================================= */
+
+const countries=[
+ {name:"ایران",need:0,cities:[
+  ["شیراز","تخت جمشید"],["تهران","برج آزادی"],["اصفهان","میدان نقش جهان"]
+ ]},
+ {name:"ترکیه",need:3000,cities:[["استانبول","ایاصوفیه"],["استانبول","برج گالاتا"],["استانبول","مسجد آبی"]]},
+ {name:"لبنان",need:3600,cities:[["بیروت","صخره روشه"],["بعلبک","معبد ژوپیتر"]]},
+ {name:"عربستان سعودی",need:4200,cities:[["ریاض","برج مرکز پادشاهی"],["مکه","مسجدالحرام"]]},
+ {name:"مصر",need:4900,cities:[["قاهره","اهرام جیزه"],["لوکسور","معبد کارناک"]]},
+ {name:"یونان",need:5700,cities:[["آتن","آکروپولیس"],["آتن","پارتنون"]]},
+ {name:"ایتالیا",need:6600,cities:[["رم","کولوسئوم"],["ونیز","کانال‌های ونیز"]]},
+ {name:"فرانسه",need:7500,cities:[["پاریس","برج ایفل"],["پاریس","موزه لوور"]]},
+ {name:"بلژیک",need:8500,cities:[["بروکسل","گرند پلاس"]]},
+ {name:"هلند",need:9500,cities:[["آمستردام","کانال‌های آمستردام"]]},
+ {name:"آلمان",need:10500,cities:[["برلین","دروازه براندنبورگ"],["مونیخ","میدان مارین"]]},
+ {name:"انگلستان",need:11500,cities:[["لندن","برج ساعت بیگ‌بن"],["لندن","چشم لندن"]]},
+ {name:"پرتغال",need:12500,cities:[["لیسبون","برج بلم"]]},
+ {name:"آرژانتین",need:13500,cities:[["بوئنوس آیرس","اوبلیسک"]]},
+ {name:"برزیل",need:14500,cities:[["ریودوژانیرو","مجسمه مسیح"]]},
+ {name:"مکزیک",need:15500,cities:[["مکزیکوسیتی","چیچن ایتزا"]]},
+ {name:"آمریکا",need:16000,cities:[["نیویورک","مجسمه آزادی"],["واشنگتن","کاخ سفید"]]},
+ {name:"کانادا",need:16500,cities:[["تورنتو","برج CN"]]},
+ {name:"روسیه",need:17000,cities:[["مسکو","کاخ کرملین"],["سن‌پترزبورگ","موزه هرمیتاژ"]]},
+ {name:"افغانستان",need:17300,cities:[["کابل","باغ بابر"]]},
+ {name:"پاکستان",need:17600,cities:[["اسلام‌آباد","مسجد فیصل"]]},
+ {name:"هند",need:18000,cities:[["آگرا","تاج محل"],["دهلی","دروازه هند"]]},
+ {name:"چین",need:18500,cities:[["پکن","دیوار بزرگ چین"],["شانگهای","برج شانگهای"]]},
+ {name:"کره شمالی",need:18800,cities:[["پیونگ‌یانگ","برج جوتچه"]]},
+ {name:"کره جنوبی",need:19000,cities:[["سئول","برج N سئول"],["سئول","کاخ گیونگ‌بوک"]]},
+ {name:"اسپانیا",need:19300,cities:[["بارسلونا","ساگرادا فامیلیا"],["مادرید","کاخ سلطنتی"]]},
+ {name:"ژاپن",need:19600,cities:[["توکیو","برج توکیو"],["کیوتو","فوشیمی ایناری"]]},
+ {name:"استرالیا",need:20000,cities:[["سیدنی","خانه اپرا"],["ملبورن","ایستگاه فلایندرز"]]}
+];
+
+const characters=[
+["Hulk","هالک","تانک",230,30,42,58,95,10],
+["Hawkeye","هاوکای","تک‌هدفه",195,18,42,58,82,9],
+["Iron Man","آیرون من","تک‌هدفه",205,21,40,55,90,10],
+["Thor","ثور","مهاجم",225,25,43,60,100,11],
+["Black Panther","بلک پنتر","مهاجم",210,23,42,58,94,10],
+["Aquaman","آکوامن","تانک",230,29,39,55,88,10],
+["Superman","سوپرمن","تانک",240,32,42,60,105,12],
+["Batman","بتمن","تک‌هدفه",205,24,44,59,90,10],
+["Flash","فلش","سریع",195,17,40,52,84,8],
+["Shazam","شزم","تانک",230,29,43,58,98,11],
+["Black Adam","بلک آدام","مهاجم",220,25,45,62,103,11],
+["Sentry","سنتری","مهاجم",235,28,44,60,105,12],
+["Wanda","واندا","هیلر تیمی",195,18,34,42,75,10],
+["Blue Beetle","بلو بیتل","متعادل",205,22,39,53,85,10],
+["Doctor Strange","دکتر استرنج","احیاگر",195,19,35,45,0,11],
+["Loki","لوکی","کنترل‌گر",200,20,37,48,82,10],
+["Deadpool","ددپول","خودهیلر",210,20,40,46,76,9],
+["Doctor Doom","دکتر دووم","کنترل‌گر",215,26,40,55,94,11],
+["Natasha","ناتاشا","متعادل",200,21,39,51,84,9],
+["Wolverine","وولورین","خودهیلر",220,24,42,49,78,10],
+["Ant-Man","مرد مورچه‌ای","سریع",195,17,38,48,80,8],
+["Vision","ویژن","هیلر تیمی",205,22,34,43,72,10],
+["Thanos","تانوس","تانک",240,34,44,62,108,13],
+["Spider-Man","اسپایدرمن","سریع",200,18,40,53,86,9],
+["Venom","ونوم","خودهیلر",220,23,41,48,82,10],
+["Wonder Woman","واندر وومن","متعادل",215,25,42,55,91,10],
+["Nick Fury","نیک فیوری","تک‌هدفه",195,20,41,54,86,10],
+["Ultron","اولتران","مهاجم",215,27,42,59,96,11],
+["Joker","جوکر","کنترل‌گر",195,18,35,50,88,10],
+["Cyborg","سایبورگ","تک‌هدفه",210,24,41,57,90,10],
+["Captain America","کاپیتان آمریکا","مهاجم",220,28,40,54,88,10],
+["Gamora","گامورا","متعادل",205,22,42,55,90,9],
+["Groot","گروت","تانک",235,31,38,50,82,11],
+["Rocket","راکت","مهاجم",195,17,42,58,87,9],
+["Miles Morales","مایلز مورالز","سریع",200,18,40,54,89,9],
+["Magneto","مگنیتو","کنترل‌گر",210,24,38,50,94,11],
+["Star-Lord","استار لرد","مهاجم",200,20,41,55,88,10],
+["Green Lantern","گرین لنترن","تک‌هدفه",215,24,40,55,92,10],
+["War Machine","وار ماشین","مهاجم",215,24,40,52,88,10],
+["Wasp","وسپ","سریع",195,18,38,48,82,9],
+["Human Torch","هیومن تورچ","مهاجم",205,20,42,55,95,10],
+["Zatanna","زاتانا","کنترل‌گر",195,19,35,45,70,11],
+["Green Arrow","گرین ارو","تک‌هدفه",200,21,43,57,92,10],
+["Quicksilver","کوییک‌سیلور","سریع",190,17,34,50,80,8],
+["Robin","رابین","متعادل",205,22,40,52,78,9],
+["Shang-Chi","شانگ چی","مهاجم",205,22,41,56,92,10],
+["Ghost Rider","گوست رایدر","مهاجم",225,28,42,57,100,11],
+["Mamad","ممد","کنترل‌گر/مهاجم تدریجی",225,27,42,30,90,10]
+];
+
+const roles={
+"هیلر تیمی":["Wanda","Vision"],
+"خودهیلر":["Wolverine","Deadpool","Venom"]
+};
+
+/* ممد عمداً در هیچ کشور عادی قرار ندارد و فقط در آخر بازی باز می‌شود. */
+const countryCharacters=[
+["Hawkeye","Nick Fury","Ant-Man"],
+["Rocket","Wasp","Green Arrow"],
+["Cyborg","Robin"],
+["Gamora","Star-Lord"],
+["Captain America","Blue Beetle"],
+["Natasha","Black Panther"],
+["Miles Morales","Venom"],
+["Wolverine","Deadpool"],
+["Spider-Man","Iron Man"],
+["Green Lantern","Wonder Woman"],
+["Shazam","Aquaman"],
+["Flash","Loki"],
+["Joker"],
+["Thor","Hulk"],
+["Vision","Magneto"],
+["Black Adam"],
+["Wanda","Doctor Strange"],
+["Groot"],
+["Ultron"],
+["Human Torch"],
+["War Machine"],
+["Zatanna"],
+["Doctor Doom"],
+["Sentry"],
+["Quicksilver"],
+["Shang-Chi"],
+["Superman"],
+["Ghost Rider","Thanos"]
+];
+
+const levelHP=[200,214,228,242,256,270,284,298,312,326,340,355,370,385,400];
+
+const charUpgrade=[
+[20,2000],[30,4000],[45,7000],[60,12000],[80,20000],
+[100,35000],[125,55000],[150,80000],[180,120000],[215,180000],
+[255,300000],[300,500000],[350,1000000],[410,10000000]
+];
+
+const attackUpgrade=[
+[10,1000],[15,2000],[25,4000],[35,7000],[50,12000],
+[65,20000],[85,32000],[110,50000],[140,75000],[175,110000],
+[215,160000],[260,230000],[310,350000],[370,2000000]
+];
+
+const chestTypes={
+wood:{name:"چوبی",icon:"🪵",time:60000,fast:3,coins:100,emeralds:5,picks:3},
+iron:{name:"آهنی",icon:"⚙️",time:300000,fast:10,coins:200,emeralds:10,picks:5},
+demon:{name:"اهریمنی",icon:"😈",time:3600000,fast:23,coins:300,emeralds:15,picks:7},
+god:{name:"خدا",icon:"👑",time:28800000,fast:66,coins:400,emeralds:20,picks:9}
+};
+
+const difficulties=[
+{name:"آسان",win:45,loss:-35},
+{name:"معمولی",win:50,loss:-40},
+{name:"سخت",win:60,loss:-45},
+{name:"بسیار سخت",win:70,loss:-50}
+];
+
+let state=JSON.parse(localStorage.getItem("truthGame"))||{
+ coins:3000,emeralds:24,cups:0,name:"بازیکن",
+ unlockedCountries:1,
+ owned:["Hulk","Hawkeye","Iron Man","Aquaman"],
+ charLevels:{Hulk:1,Hawkeye:1,"Iron Man":1,Aquaman:1},
+ attackLevels:{},
+ charCards:{},attackCards:{},rageCards:{},
+ chests:[],rewards:[],group:null,
+ nameCards:0,lastActive:Date.now(),
+ challenge:{stage:1,losses:0,lives:2,rewarded:[]},
+ music:1,language:"فارسی"
+};
+
+let battle=null;
+let selectedTeam=[];
+let selectedAttacker=null;
+
+function save(){
+ state.lastActive=Date.now();
+ localStorage.setItem("truthGame",JSON.stringify(state));
+ updateUI();
+}
+
+function updateUI(){
+ coins.textContent=state.coins;
+ emeralds.textContent=state.emeralds;
+ cups.textContent=state.cups;
+ homeCups.textContent=state.cups;
+ profileName.textContent=state.name;
+ profileCups.textContent=state.cups;
+ profileChars.textContent=state.owned.length;
+ chestCount.textContent=state.chests.length;
+
+ const ci=state.unlockedCountries-1;
+ const c=countries[Math.min(ci,countries.length-1)];
+ homeCountry.textContent=c.name;
+ homeCountry2.textContent=c.name;
+ homeLandmark.textContent=c.cities[0][0]+" • "+c.cities[0][1];
+
+ let lv=1;
+ Object.values(state.charLevels).forEach(x=>lv=Math.max(lv,x));
+ maxLevel.textContent=lv;
+}
+
+function openPage(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ if(id==="characters")renderCharacters();
+ if(id==="chests")renderChests();
+ if(id==="map")renderMap();
+ if(id==="rewards")renderRewards();
+ if(id==="challenge")renderChallenge();
+ if(id==="settings")renderMusic();
+ if(id==="team")renderTeamPicker();
+ if(id==="profile")updateUI();
+ window.scrollTo(0,0);
+}
+
+function toast(t){
+ const x=document.getElementById("toast");
+ x.textContent=t;x.style.display="block";
+ setTimeout(()=>x.style.display="none",2200);
+}
+
+function showModal(html){
+ modal.innerHTML=html;
+ modalBg.style.display="flex";
+}
+function closeModal(){modalBg.style.display="none"}
+
+modalBg.addEventListener("click",e=>{
+ if(e.target===modalBg)closeModal();
+});
+
+/* ---------------- شخصیت‌ها ---------------- */
+
+function getChar(id){
+ return characters.find(x=>x[0]===id);
+}
+
+function charLevel(id){
+ return state.charLevels[id]||1;
+}
+
+function getHP(id){
+ const c=getChar(id);
+ const lv=charLevel(id);
+ return Math.round((c[3]/200)*levelHP[lv-1]);
+}
+
+function getDefense(id){
+ const c=getChar(id);
+ return Math.round(c[4]*(1+(charLevel(id)-1)*.025));
+}
+
+function attackPowe
